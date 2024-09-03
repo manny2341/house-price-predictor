@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>House Price Predictor</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>House Price Predictor</h1>
+      <p class="subtitle">Enter the details of the neighbourhood and house to get an estimated value.</p>
+      <p class="note">Based on California Housing data — prices shown in USD.</p>
+    </header>
+
+    <!-- Result Banner -->
+    {% if prediction %}
+      {% if prediction.error %}
+        <div class="result error">
+          <h2>Something went wrong</h2>
+          <p>{{ prediction.error }}</p>
+        </div>
+      {% else %}
+        <div class="result success">
+          <p class="result-label">Estimated House Value</p>
+          <div class="price-tag">{{ prediction.price }}</div>
+          <p class="result-sub">Model output: {{ prediction.raw }} × $100,000</p>
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <!-- Input Form -->
+    <form action="/predict" method="POST">
+      <div class="section-title">Neighbourhood Details</div>
+      <div class="form-grid">
+
+        <!-- Median Income -->
+        <div class="field">
+          <label>Median Income (in $10,000s)</label>
+          <input type="number" name="medinc" step="0.01" min="0" max="20"
+                 placeholder="e.g. 3.5 = $35,000" required />
+          <small>Average income in the block group</small>
+        </div>
+
+        <!-- Population -->
+        <div class="field">
+          <label>Block Population</label>
+          <input type="number" name="population" min="1" max="40000"
+                 placeholder="e.g. 1200" required />
+          <small>Total people living in the block</small>
+        </div>
+
+        <!-- Average Occupants -->
+        <div class="field">
+          <label>Average Household Size</label>
+          <input type="number" name="aveoccup" step="0.01" min="1" max="20"
+                 placeholder="e.g. 3.0" required />
+          <small>Average number of people per household</small>
+        </div>
+
+        <!-- House Age -->
+        <div class="field">
+          <label>Median House Age (years)</label>
+          <input type="number" name="houseage" min="1" max="60"
+                 placeholder="e.g. 25" required />
+          <small>How old the houses in the block are</small>
+        </div>
+
+      </div>
+
+      <div class="section-title">House Details</div>
+      <div class="form-grid">
+
+        <!-- Average Rooms -->
+        <div class="field">
+          <label>Average Rooms per House</label>
+          <input type="number" name="averooms" step="0.01" min="1" max="50"
+                 placeholder="e.g. 5.5" required />
+          <small>Total rooms including living areas</small>
+        </div>
+
+        <!-- Average Bedrooms -->
+        <div class="field">
+          <label>Average Bedrooms per House</label>
+          <input type="number" name="avebedrms" step="0.01" min="1" max="20"
+                 placeholder="e.g. 2.0" required />
+          <small>Bedroom count only</small>
+        </div>
+
+        <!-- Latitude -->
+        <div class="field">
+          <label>Latitude</label>
+          <input type="number" name="latitude" step="0.01" min="32" max="42"
+                 placeholder="e.g. 34.05 (Los Angeles)" required />
+          <small>California range: 32.5 – 42.0</small>
+        </div>
+
+        <!-- Longitude -->
+        <div class="field">
+          <label>Longitude</label>
+          <input type="number" name="longitude" step="0.01" min="-125" max="-114"
+                 placeholder="e.g. -118.24 (Los Angeles)" required />
+          <small>California range: -124.3 to -114.3</small>
+        </div>
+
+      </div>
+
+      <button type="submit" class="btn">Predict House Price</button>
+    </form>
+
+    <!-- Example values -->
+    <div class="examples">
+      <p class="examples-title">Try these example values:</p>
+      <div class="examples-grid">
+        <div class="example-card">
+          <strong>Affordable Area</strong>
+          <span>Income: 2.0 | Age: 40 | Rooms: 4 | Beds: 2</span>
+          <span>Pop: 800 | Occupants: 3 | Lat: 36 | Lon: -120</span>
+        </div>
+        <div class="example-card">
+          <strong>Expensive Area</strong>
+          <span>Income: 8.0 | Age: 10 | Rooms: 7 | Beds: 3</span>
+          <span>Pop: 500 | Occupants: 2 | Lat: 37.77 | Lon: -122.4</span>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Predictions are based on 1990s California census data. For educational use only.</p>
+    </footer>
+  </div>
+
+</body>
+</html>
